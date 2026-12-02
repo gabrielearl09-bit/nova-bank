@@ -1,0 +1,628 @@
+{
+  "info": {
+    "_postman_id": "7ef60dea-be2c-4f1b-ad48-a26d7ad78900",
+    "name": "Bank App",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56176510",
+    "_collection_link": "https://go.postman.co/collection/56176510-7ef60dea-be2c-4f1b-ad48-a26d7ad78900?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "New Folder",
+          "item": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returns 200 OK\", () => {\n    pm.response.to.have.status(200);\n});\n\nif (pm.response.headers.get(\"Content-Type\")?.includes(\"application/json\")) {\n    const response = pm.response.json();\n    \n    pm.test(\"Token is present in response\", () => {\n        pm.expect(response.token).to.be.a(\"string\");\n        pm.expect(response.token).to.not.be.empty;\n    });\n\n    if (\n        pm.response.code === 200 &&\n        typeof response.token === \"string\" &&\n        response.token.trim() !== \"\"\n    ) {\n        pm.collectionVariables.set(\"auth_token\", response.token);\n    }\n} else {\n    console.log(\"Response is not JSON, skipping token parsing.\");\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jotaro.kujo@gmail.com\",\n  \"password\": \"Q1w2e3r4!!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vault:baseURL}}/api/login",
+              "host": [
+                "{{vault:baseURL}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function generateEmail() {\n    return `email${Date.now()}@example.com`;\n}\n\npm.variables.set(\"email\", generateEmail());\n\nfunction generateName() {\n    return `User${Date.now()}`;\n}\n\npm.variables.set(\"name\", generateName())"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();\n\npm.test(\"Status code is 200 Created\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response contains required properties\", () => {\n    pm.expect(response).to.have.property('id');\n    pm.expect(response.id).to.not.be.empty();\n    pm.expect(response).to.have.property('email');\n    pm.expect(response).to.have.property('name');\n    pm.expect(response).to.have.property('account');\n});\n\npm.test(\"Response contains correct values\", () => {\n    pm.expect(response.id).to.be.a('number');\n    pm.expect(response.email).to.be.eql(pm.variables.get(\"email\"))\n    pm.expect(response.name).to.be.eql(pm.variables.get(\"name\"));\n});\n\npm.test(\"Response content type is JSON\", () => {\n    pm.expect(\n        pm.response.headers.get(\"Content-Type\")\n    ).to.include(\"application/json\");\n});\n\npm.test(\"Response does not expose password\", () => {\n    pm.expect(response).to.not.have.property(\"password\");\n    pm.expect(response).to.not.have.property(\"passwordHash\");\n});\n\npm.test(\"Response time is below 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.below(1000);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"name\": \"{{name}}\",\n  \"password\": \"Q1w2e3r4!!\",\n  \"referralCode\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vault:baseURL}}/api/register",
+              "host": [
+                "{{vault:baseURL}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Transfer",
+      "item": [
+        {
+          "name": "Transfer Valid Amount",
+          "item": [
+            {
+              "name": "Login Sender",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "",
+                      "if (pm.response.headers.get(\"Content-Type\")?.includes(\"application/json\")) {",
+                      "    const response = pm.response.json();",
+                      "    ",
+                      "    pm.test(\"Token is present in response\", () => {",
+                      "        pm.expect(response.token).to.be.a(\"string\");",
+                      "        pm.expect(response.token).to.not.be.empty;",
+                      "    });",
+                      "",
+                      "    if (",
+                      "        pm.response.code === 200 &&",
+                      "        typeof response.token === \"string\" &&",
+                      "        response.token.trim() !== \"\"",
+                      "    ) {",
+                      "        pm.collectionVariables.set(\"senderToken\", response.token);",
+                      "    }",
+                      "} else {",
+                      "    console.log(\"Response is not JSON, skipping token parsing.\");",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"jotaro.kujo@gmail.com\",\n  \"password\": \"Q1w2e3r4!!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{vault:baseURL}}/api/login",
+                  "host": [
+                    "{{vault:baseURL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login Recipient",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "",
+                      "if (pm.response.headers.get(\"Content-Type\")?.includes(\"application/json\")) {",
+                      "    const response = pm.response.json();",
+                      "    ",
+                      "    pm.test(\"Token is present in response\", () => {",
+                      "        pm.expect(response.token).to.be.a(\"string\");",
+                      "        pm.expect(response.token).to.not.be.empty;",
+                      "    });",
+                      "",
+                      "    if (",
+                      "        pm.response.code === 200 &&",
+                      "        typeof response.token === \"string\" &&",
+                      "        response.token.trim() !== \"\"",
+                      "    ) {",
+                      "        pm.collectionVariables.set(\"recipientToken\", response.token);",
+                      "    }",
+                      "} else {",
+                      "    console.log(\"Response is not JSON, skipping token parsing.\");",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"ren.amamiya@icloud.com\",\n  \"password\": \"Q1w2e3r4!!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{vault:baseURL}}/api/login",
+                  "host": [
+                    "{{vault:baseURL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Sender Initial Balance",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "",
+                      "pm.test(\"Status code is 200\", () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const schema = {",
+                      "    type: \"object\",",
+                      "    required: [",
+                      "        \"id\",",
+                      "        \"email\",",
+                      "        \"name\",",
+                      "        \"balance\",",
+                      "        \"profile\",",
+                      "        \"locked\",",
+                      "        \"referral\",",
+                      "        \"loan_limit\"",
+                      "    ],",
+                      "    properties: {",
+                      "        id: { type: \"integer\", minimum: 1 },",
+                      "        email: { type: \"string\", format: \"email\" },",
+                      "        name: { type: \"string\", minLength: 1 },",
+                      "        balance: { type: \"string\", pattern: \"^[0-9]+$\" },",
+                      "        profile: { type: \"object\" },",
+                      "        locked: { type: \"boolean\" },",
+                      "        referral: { type: \"string\" },",
+                      "        loan_limit: { type: [\"integer\", \"null\"] }",
+                      "    }",
+                      "};",
+                      "",
+                      "pm.test(\"Response matches user JSON schema\", () => {",
+                      "    pm.response.to.have.jsonSchema(schema);",
+                      "});",
+                      "",
+                      "pm.test(\"User data satisfies business rules\", () => {",
+                      "    pm.expect(response.email).to.not.be.empty;",
+                      "    pm.expect(response.name).to.not.be.empty;",
+                      "    pm.expect(Number(response.balance)).to.be.at.least(0);",
+                      "});",
+                      "",
+                      "pm.collectionVariables.set(\"senderBalance\", Number(response.balance)/100); //converts it into non-centavo value"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{senderToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{vault:baseURL}}/api/me",
+                  "host": [
+                    "{{vault:baseURL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Recipient Initial Balance",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "",
+                      "pm.test(\"Status code is 200\", () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const schema = {",
+                      "    type: \"object\",",
+                      "    required: [",
+                      "        \"id\",",
+                      "        \"email\",",
+                      "        \"name\",",
+                      "        \"balance\",",
+                      "        \"profile\",",
+                      "        \"locked\",",
+                      "        \"referral\",",
+                      "        \"loan_limit\"",
+                      "    ],",
+                      "    properties: {",
+                      "        id: { type: \"integer\", minimum: 1 },",
+                      "        email: { type: \"string\", format: \"email\" },",
+                      "        name: { type: \"string\", minLength: 1 },",
+                      "        balance: { type: \"string\", pattern: \"^[0-9]+$\" },",
+                      "        profile: { type: \"object\" },",
+                      "        locked: { type: \"boolean\" },",
+                      "        referral: { type: \"string\" },",
+                      "        loan_limit: { type: [\"integer\", \"null\"] }",
+                      "    }",
+                      "};",
+                      "",
+                      "pm.test(\"Response matches user JSON schema\", () => {",
+                      "    pm.response.to.have.jsonSchema(schema);",
+                      "});",
+                      "",
+                      "pm.test(\"User data satisfies business rules\", () => {",
+                      "    pm.expect(response.email).to.not.be.empty;",
+                      "    pm.expect(response.name).to.not.be.empty;",
+                      "    pm.expect(Number(response.balance)).to.be.at.least(0);",
+                      "});",
+                      "",
+                      "pm.collectionVariables.set(\"recipientBalance\", Number(response.balance)/100); // converts it into non-centavo value"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{recipientToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{vault:baseURL}}/api/me",
+                  "host": [
+                    "{{vault:baseURL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Transfer Money",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const randomAmount = () => {",
+                      "    const balance = Number(pm.collectionVariables.get(\"senderBalance\"));",
+                      "    const amount = Math.random() * balance / 1000;",
+                      "",
+                      "    return Math.round(amount * 100) / 100;",
+                      "};",
+                      "",
+                      "pm.collectionVariables.set(\"transferredAmount\", randomAmount());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", () => {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "",
+                      "    const senderBalance = Number(",
+                      "        pm.collectionVariables.get(\"senderBalance\")",
+                      "    );",
+                      "",
+                      "    const transferAmount = Number(",
+                      "        pm.collectionVariables.get(\"transferredAmount\")",
+                      "    );",
+                      "",
+                      "    const expectedBalance =",
+                      "        Math.round(senderBalance * 100) -",
+                      "        Math.round(transferAmount * 100);",
+                      "",
+                      "    pm.test(\"Response contains balance\", () => {",
+                      "        pm.expect(response).to.have.property(\"balance\");",
+                      "    });",
+                      "",
+                      "    pm.test(\"Sender balance is correctly deducted\", () => {",
+                      "        pm.expect(Number(response.balance)).to.equal(expectedBalance);",
+                      "    });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{senderToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kind\": \"same\",\n  \"provider\": \"\",\n  \"account\": \"334532179522\",\n  \"amount\": {{transferredAmount}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{vault:baseURL}}/api/transfer",
+                  "host": [
+                    "{{vault:baseURL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "transfer"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get New Balance",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "",
+                      "pm.test(\"Check received amount\", () => {",
+                      "    const expectedBalance = pm.collectionVariables.get(\"recipientBalance\") + pm.collectionVariables.get(\"transferredAmount\");",
+                      "",
+                      "    pm.expect(Number(response.balance)/100).to.eql(expectedBalance);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{recipientToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{vault:baseURL}}/api/me",
+                  "host": [
+                    "{{vault:baseURL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "bearer"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_token",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "58b06395-226c-4823-9897-9fedf0e23395",
+          "vaultId": "787a36d5-54b5-4ceb-8d5f-cb889eab2dd5"
+        }
+      }
+    },
+    {
+      "key": "senderToken",
+      "secret": true
+    },
+    {
+      "key": "recipientToken",
+      "secret": true
+    },
+    {
+      "key": "senderBalance",
+      "value": ""
+    },
+    {
+      "key": "recipientBalance",
+      "value": ""
+    },
+    {
+      "key": "transferredAmount",
+      "value": ""
+    }
+  ]
+}
