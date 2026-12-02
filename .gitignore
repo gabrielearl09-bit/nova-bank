@@ -1,0 +1,39 @@
+
+# Node.js dependencies
+node_modules/
+
+# Playwright generated files
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Authentication and session states
+playwright/.auth/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+tmp/
+temp/
+
+# IDE configurations
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
