@@ -26,7 +26,7 @@ export class LoginPage {
         this.emailInput = page.getByRole('textbox', { name: 'Email' })
         this.passwordInput = page.getByRole('textbox', { name: 'Password' })
         this.signInButton = page.locator('#login').getByRole('button', { name: 'Sign in' });
-        this.errorMessage = page.getByRole('alert');
+        this.errorMessage = page.getByText('Invalid credentials');
 
         // Create Account Tab
         this.createAccountTab = page.locator('#registerTab');
@@ -37,7 +37,7 @@ export class LoginPage {
     }
 
     async goto(): Promise<void> {
-        await this.page.goto('/login');
+        await this.page.goto('');
     }
 
     async login(email: string, password: string): Promise<void> {
